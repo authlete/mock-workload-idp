@@ -1,0 +1,124 @@
+#----------------------------------------------------------------------
+# Services
+#----------------------------------------------------------------------
+services:
+  #--------------------------------------------------------------------
+  # Workload Identity Provider
+  #--------------------------------------------------------------------
+  workload-idp:
+    build: .
+
+    # The name of the Docker image for the Workload Identity Provider.
+    #
+    # This name can be modified by specifying the following environment
+    # variables when invoking 'docker compose ...':
+    #
+    #   - WORKLOAD_IDP_IMAGE_VERSION
+    #   - WORKLOAD_IDP_IMAGE_SUFFIX
+    #
+    # The image name is constructed by applying values of these variables
+    # to the following format:
+    #
+    #   workload-idp:${WORKLOAD_IDP_IMAGE_VERSION}${WORKLOAD_IDP_IMAGE_SUFFIX}
+    #
+    # The default value of WORKLOAD_IDP_IMAGE_VERSION is `latest`. If you
+    # need to specify a version number for the Workload Identity Provider,
+    # set this environment variable.
+    #
+    #   Example:
+    #     WORKLOAD_IDP_IMAGE_VERSION=0.0.1 docker compose build
+    #
+    # The default value of WORKLOAD_IDP_IMAGE_SUFFIX is empty. To avoid name
+    # conflicts, especially when pushing a Docker image to the
+    # registry for testing, consider using this environment variable.
+    #
+    #   Example:
+    #     export WORKLOAD_IDP_IMAGE_SUFFIX=-yourname
+    #     docker compose build
+    #
+    image: workload-idp:${WORKLOAD_IDP_IMAGE_VERSION:-latest}${WORKLOAD_IDP_IMAGE_SUFFIX:-}
+
+    # The container name on the local machine.
+    container_name: workload-idp-${WORKLOAD_IDP_IMAGE_VERSION:-latest}${WORKLOAD_IDP_IMAGE_SUFFIX:-}
+
+    # Environment variables.
+    environment:
+      # The WORKLOAD_IDP_ASSERTION_SIGNING_KEY_FILE environment variable
+      # specifies the path of the file containing a private key in JWK
+      # format for signing assertions. If this environment variable is
+      # missing or its value is empty, the default path
+      # ('/run/secrets/assertion-signing-key.jwk') is used.
+      WORKLOAD_IDP_ASSERTION_SIGNING_KEY_FILE:
+        /run/secrets/assertion-signing-key.jwk
+
+      # The issuer identifier of the Workload Identity Provider.
+      #
+      # The specified value is used as the value of the 'iss' claim in the
+      # assertion and the value of the 'issuer' property in the metadata
+      # published at the metadata endpoint.
+      WORKLOAD_IDP_IDENTIFIER:
+        ${WORKLOAD_IDP_IDENTIFIER:-http://host.docker.internal:10080}
+
+      # The port number on which the Workload Identity Provider runs.
+      WORKLOAD_IDP_PORT: ${WORKLOAD_IDP_PORT:-10080}
+
+      # The default duration of assertions. If a request to the '/assertion'
+      # endpoint does not include a 'duration' query parameter, this default
+      # value is used to compute the value of the 'exp' claim in the assertion.
+      #
+      # An 'exp' query parameter or an 'exp' top-level property in the request
+      # body can directly specify the value of the 'exp' claim, though.
+      WORKLOAD_IDP_DEFAULT_ASSERTION_DURATION:
+        ${WORKLOAD_IDP_DEFAULT_ASSERTION_DURATION:-3600}
+
+      # The issuer identifier of the default authorization server. If a request
+      # to the '/assertion' endpoint does not include an 'aud' query parameter
+      # or an 'aud' top-level property in the request body, this default value
+      # is used as the value of the 'aud' claim in the assertion.
+      WORKLOAD_IDP_DEFAULT_AUTHORIZATION_SERVER:
+        ${WORKLOAD_IDP_DEFAULT_AUTHORIZATION_SERVER:-https://trial.authlete.net}
+
+      # The default agent identifier. If a request to the '/assertion' endpoint
+      # does not include a 'sub' query parameter or a 'sub' top-level property
+      # in the request body, this default value is used as the value of the
+      # 'sub' claim in the assertion.
+      #
+      # Note that the value of the 'sub' claim will have a randomly-generated
+      # value whose prefix is 'agent:'. If you do not have a strong reason to
+      # use a fixed string as the agent identifier, it is recommended to leave
+      # this environment variable empty.
+      WORKLOAD_IDP_DEFAULT_AGENT: ${WORKLOAD_IDP_DEFAULT_AGENT:-}
+
+    # The secret data the Docker image of the Workload Identity Provider
+    # references. These values will be accessible as the contents of files
+    # under the /run/secrets directory. For example, the value of the
+    # 'assertion-signing-key.jwk' secret will be accessible as the content
+    # of '/run/secrets/assertion-signing-key.jwk'.
+    secrets:
+      - assertion-signing-key.jwk
+
+    # The port numbers exposed by the Workload Identity Provider.
+    ports:
+      - ${WORKLOAD_IDP_HOST_PORT:-10080}:${WORKLOAD_IDP_PORT:-10080}
+
+
+#----------------------------------------------------------------------
+# Secrets
+#----------------------------------------------------------------------
+#
+#   Docker images can access the values of the secrets listed here as
+#   the contents of files under the /run/secrets directory. For example,
+#   the value of the 'private-key' secret will be accessible as the
+#   content of '/run/secrets/private-key'.
+#
+#   This mechanism is similar to Kubernetes' secret volume
+#   (https://kubernetes.io/docs/concepts/storage/volumes/#secret), but
+#   they are not related. For more details, see the following document.
+#
+#     How to use secrets in Docker Compose
+#     https://docs.docker.com/compose/how-tos/use-secrets/
+#
+secrets:
+  # The private key for signing assertions.
+  assertion-signing-key.jwk:
+    file: ${WORKLOAD_IDP_HOST_ASSERTION_SIGNING_KEY_FILE:-./keys/assertion-signing-key.jwk}

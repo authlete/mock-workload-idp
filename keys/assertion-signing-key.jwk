@@ -1,0 +1,9 @@
+{
+  "kty": "EC",
+  "alg": "ES384",
+  "kid": "qzPf1nQmInjRht3py9Ej7e19qKNQB9RtU8DG31jp9d4",
+  "crv": "P-384",
+  "x":   "cnpnxKqwn1BdN9vPXo6T8Ji9prTFnmQCo6_zD8cqpOhcV8_16qJskHArTiuPJcq3",
+  "y":   "cWACyMXR652sbD1-oJrgiLT9KkR23CzDCBjIV7GSt_d_AMGbiHsPNvcA5mdNPXco",
+  "d":   "qJuwJUzOZg2IMfx8j6u6Qpc6vysuDWSYnfPNDPzaHQlXFyrC-ghlhfyBm1U_1JLO"
+}
