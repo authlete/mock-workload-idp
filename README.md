@@ -1,5 +1,7 @@
 # Mock Workload Identity Provider
 
+![Workload Authorization Grant](assets/wag.png)
+
 ## Overview
 
 This is a mock implementation of a **Workload Identity Provider**, primarily

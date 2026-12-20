@@ -1,5 +1,7 @@
 # Workload Identity Provider モック実装
 
+![Workload Authorization Grant](assets/wag.png)
+
 ## 概要
 
 これは、**Workload Authorization Grant** (**WAG**) のテストで使用することを主な用途とする
